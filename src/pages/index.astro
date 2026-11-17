@@ -1,0 +1,126 @@
+---
+import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import Base from "../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { fileUrl } from "../utils/media";
+
+const byOrder = { sort_order: "asc" } as const;
+
+const [slides, brands, shops, documents, about, company, settings] =
+	await Promise.all([
+		getEmDashCollection("slides", { status: "published", orderBy: byOrder }),
+		getEmDashCollection("brands", { status: "published", orderBy: byOrder }),
+		getEmDashCollection("shops", { status: "published", orderBy: byOrder }),
+		getEmDashCollection("documents", { status: "published", orderBy: byOrder }),
+		getEmDashEntry("pages", "o-nas"),
+		getEmDashEntry("company", "dane-firmy"),
+		getSiteSettings(),
+	]);
+
+if (Astro.cache?.enabled) {
+	for (const r of [slides, brands, shops, documents, about, company]) {
+		Astro.cache.set(r.cacheHint);
+	}
+}
+
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
+const c = company.entry?.data;
+---
+
+<Base title={siteTitle} description={siteTagline}>
+	<section aria-label="Oferta">
+		{
+			slides.entries.map((slide) => (
+				<article>
+					{slide.data.image && <Image image={slide.data.image} priority />}
+					<h2 {...slide.edit.title}>{slide.data.title}</h2>
+					{slide.data.text && <p {...slide.edit.text}>{slide.data.text}</p>}
+				</article>
+			))
+		}
+	</section>
+
+	<section aria-label="Marki">
+		<ul>
+			{
+				brands.entries.map((brand) => (
+					<li>
+						{brand.data.logo ? (
+							<Image image={brand.data.logo} width={150} height={100} />
+						) : (
+							brand.data.title
+						)}
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	{
+		about.entry && (
+			<section id="o-nas">
+				<h2 {...about.entry.edit.title}>{about.entry.data.title}</h2>
+				{about.entry.data.image && <Image image={about.entry.data.image} />}
+				<PortableText value={about.entry.data.content} />
+			</section>
+		)
+	}
+
+	<section aria-label="Nasze sklepy">
+		<h2>Zapraszamy także do naszych sklepów w Kaliszu</h2>
+		<ul>
+			{
+				shops.entries.map((shop) => (
+					<li>
+						{shop.data.photo && <Image image={shop.data.photo} />}
+						<h3 {...shop.edit.title}>{shop.data.title}</h3>
+						{shop.data.maps_url ? (
+							<a href={shop.data.maps_url} target="_blank" rel="noopener noreferrer">
+								{shop.data.address}
+							</a>
+						) : (
+							<span>{shop.data.address}</span>
+						)}
+						{shop.data.note && <p>{shop.data.note}</p>}
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<footer id="kontakt">
+		{
+			c && (
+				<section>
+					<h2>Skontaktuj się z nami</h2>
+					<ul>
+						{c.phone && <li><a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a></li>}
+						{c.email && <li><a href={`mailto:${c.email}`}>{c.email}</a></li>}
+						{c.address && (
+							<li>
+								<a href={c.maps_url} target="_blank" rel="noopener noreferrer">{c.address}</a>
+							</li>
+						)}
+						<li><a href="/info">więcej</a></li>
+					</ul>
+				</section>
+			)
+		}
+		{
+			documents.entries.length > 0 && (
+				<section>
+					<h2>Informacje</h2>
+					<ul>
+						{documents.entries.map((doc) => {
+							const url = fileUrl(Astro, doc.data.file);
+							return url ? (
+								<li><a href={url} target="_blank" rel="noopener noreferrer">{doc.data.title}</a></li>
+							) : null;
+						})}
+					</ul>
+				</section>
+			)
+		}
+	</footer>
+</Base>

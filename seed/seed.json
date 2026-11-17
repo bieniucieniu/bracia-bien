@@ -1,0 +1,266 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "Bracia Bien",
+		"description": "Hurtownia i sklepy z bielizną, skarpetkami i piżamami w Kaliszu",
+		"author": "Bracia Bien"
+	},
+	"settings": {
+		"title": "Bracia Bien",
+		"tagline": "bielizna, skarpetki, piżamy",
+		"timezone": "Europe/Warsaw"
+	},
+	"collections": [
+		{
+			"slug": "pages",
+			"label": "Strony",
+			"labelSingular": "Strona",
+			"urlPattern": "/{slug}",
+			"supports": ["drafts", "revisions", "preview", "seo"],
+			"fields": [
+				{ "slug": "title", "label": "Tytuł", "type": "string", "required": true, "searchable": true },
+				{ "slug": "content", "label": "Treść", "type": "portableText", "searchable": true },
+				{ "slug": "image", "label": "Zdjęcie", "type": "image" }
+			]
+		},
+		{
+			"slug": "slides",
+			"label": "Baner (slajdy)",
+			"labelSingular": "Slajd",
+			"supports": ["drafts"],
+			"fields": [
+				{ "slug": "title", "label": "Nagłówek", "type": "string", "required": true },
+				{ "slug": "text", "label": "Tekst", "type": "text" },
+				{ "slug": "image", "label": "Zdjęcie", "type": "image" },
+				{ "slug": "sort_order", "label": "Kolejność", "type": "integer" }
+			]
+		},
+		{
+			"slug": "brands",
+			"label": "Marki",
+			"labelSingular": "Marka",
+			"supports": ["drafts"],
+			"fields": [
+				{ "slug": "title", "label": "Nazwa", "type": "string", "required": true },
+				{ "slug": "logo", "label": "Logo", "type": "image" },
+				{ "slug": "sort_order", "label": "Kolejność", "type": "integer" }
+			]
+		},
+		{
+			"slug": "shops",
+			"label": "Sklepy",
+			"labelSingular": "Sklep",
+			"supports": ["drafts"],
+			"fields": [
+				{ "slug": "title", "label": "Nazwa", "type": "string", "required": true },
+				{ "slug": "address", "label": "Adres", "type": "string", "required": true },
+				{ "slug": "maps_url", "label": "Link do mapy", "type": "url" },
+				{ "slug": "note", "label": "Dopisek", "type": "string" },
+				{ "slug": "photo", "label": "Zdjęcie", "type": "image" },
+				{ "slug": "sort_order", "label": "Kolejność", "type": "integer" }
+			]
+		},
+		{
+			"slug": "products",
+			"label": "Galeria produktów",
+			"labelSingular": "Produkt",
+			"supports": ["drafts", "search"],
+			"fields": [
+				{ "slug": "title", "label": "Nazwa", "type": "string", "required": true, "searchable": true },
+				{ "slug": "image", "label": "Zdjęcie", "type": "image", "required": true },
+				{ "slug": "description", "label": "Opis", "type": "text", "searchable": true },
+				{ "slug": "sort_order", "label": "Kolejność", "type": "integer" }
+			]
+		},
+		{
+			"slug": "documents",
+			"label": "Dokumenty",
+			"labelSingular": "Dokument",
+			"supports": ["drafts"],
+			"fields": [
+				{ "slug": "title", "label": "Nazwa", "type": "string", "required": true },
+				{ "slug": "file", "label": "Plik (PDF)", "type": "file" },
+				{ "slug": "sort_order", "label": "Kolejność", "type": "integer" }
+			]
+		},
+		{
+			"slug": "company",
+			"label": "Dane firmy",
+			"labelSingular": "Dane firmy",
+			"supports": ["revisions"],
+			"fields": [
+				{ "slug": "title", "label": "Nazwa firmy", "type": "string", "required": true },
+				{ "slug": "address", "label": "Adres", "type": "string" },
+				{ "slug": "maps_url", "label": "Link do mapy", "type": "url" },
+				{ "slug": "phone", "label": "Telefon", "type": "string" },
+				{ "slug": "email", "label": "E-mail", "type": "string" },
+				{ "slug": "nip", "label": "NIP", "type": "string" },
+				{ "slug": "regon", "label": "REGON", "type": "string" },
+				{ "slug": "krs", "label": "KRS", "type": "string" },
+				{ "slug": "instagram_url", "label": "Instagram", "type": "url" },
+				{ "slug": "facebook_url", "label": "Facebook", "type": "url" }
+			]
+		}
+	],
+	"taxonomies": [
+		{
+			"name": "category",
+			"label": "Kategorie",
+			"labelSingular": "Kategoria",
+			"hierarchical": true,
+			"collections": ["products"],
+			"terms": [
+				{ "slug": "bielizna-damska", "label": "Bielizna damska" },
+				{ "slug": "bielizna-meska", "label": "Bielizna męska" },
+				{ "slug": "pizamy", "label": "Piżamy" },
+				{ "slug": "rajstopy", "label": "Rajstopy" },
+				{ "slug": "skarpetki", "label": "Skarpetki" }
+			]
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "Menu główne",
+			"items": [
+				{ "type": "custom", "label": "o nas", "url": "/#o-nas" },
+				{ "type": "custom", "label": "informacje", "url": "/info" },
+				{ "type": "custom", "label": "galeria produktów", "url": "/gallery" }
+			]
+		}
+	],
+	"content": {
+		"company": [
+			{
+				"id": "company",
+				"slug": "dane-firmy",
+				"status": "published",
+				"data": {
+					"title": "BRACIA BIEŃ SPÓŁKA JAWNA",
+					"address": "ul. Stawiszyńska 125, 62-800 Kalisz",
+					"maps_url": "https://maps.app.goo.gl/GACveQX2KHgVhpbPA",
+					"phone": "+48 502 896 299",
+					"email": "braciabien@gmail.com",
+					"nip": "6182146467",
+					"regon": "302762354",
+					"krs": "0000514148",
+					"instagram_url": "https://www.instagram.com/braciabien/",
+					"facebook_url": "https://www.facebook.com/BraciaBien/"
+				}
+			}
+		],
+		"pages": [
+			{
+				"id": "o-nas",
+				"slug": "o-nas",
+				"status": "published",
+				"data": {
+					"title": "O nas",
+					"content": [
+						{
+							"_type": "block",
+							"_key": "b0",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"_key": "s0",
+									"text": "Jesteśmy rodzinną firmą. Oferujemy bogaty asortyment bielizny, rajstop, skarpet i piżam dla kobiet, mężczyzn i dzieci. Siedziba firmy znajduje się w Kaliszu przy ul. Stawiszyńskiej 125, prowadzimy sprzedaż zarówno hurtową, jak i detaliczną."
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"slides": [
+			{
+				"id": "slide-lama",
+				"slug": "bielizna",
+				"status": "published",
+				"data": {
+					"title": "Oferujemy szeroki wybór bielizny damskiej, jak i męskiej.",
+					"text": "takich marek jak Lama czy Moraj",
+					"sort_order": 1
+				}
+			},
+			{
+				"id": "slide-moraj",
+				"slug": "pizamy",
+				"status": "published",
+				"data": {
+					"title": "U nas znajdziesz piżamę dla siebie",
+					"text": "Szeroka oferta piżam od Moraj, Lama, Martel, Szata, M-max i Kuba w wielu rozmiarach (xs-6xl)",
+					"sort_order": 2
+				}
+			},
+			{
+				"id": "slide-gabriella",
+				"slug": "rajstopy",
+				"status": "published",
+				"data": {
+					"title": "Posiadamy w ofercie szeroki wybór rajstop",
+					"text": "Wiele wzorów i kolorów, matowe i z połyskiem",
+					"sort_order": 3
+				}
+			}
+		],
+		"brands": [
+			{ "id": "brand-moraj", "slug": "moraj", "status": "published", "data": { "title": "Moraj", "sort_order": 1 } },
+			{ "id": "brand-gabriella", "slug": "gabriella", "status": "published", "data": { "title": "Gabriella", "sort_order": 2 } },
+			{ "id": "brand-lama", "slug": "lama", "status": "published", "data": { "title": "Lama", "sort_order": 3 } },
+			{ "id": "brand-szata", "slug": "szata", "status": "published", "data": { "title": "Szata", "sort_order": 4 } },
+			{ "id": "brand-noviti", "slug": "noviti", "status": "published", "data": { "title": "Noviti", "sort_order": 5 } },
+			{ "id": "brand-wik", "slug": "wik", "status": "published", "data": { "title": "Wik", "sort_order": 6 } },
+			{ "id": "brand-mmax", "slug": "m-max", "status": "published", "data": { "title": "M-max", "sort_order": 7 } },
+			{ "id": "brand-martel", "slug": "martel", "status": "published", "data": { "title": "Martel", "sort_order": 8 } },
+			{ "id": "brand-hodberg", "slug": "hodberg", "status": "published", "data": { "title": "Hodberg", "sort_order": 9 } },
+			{ "id": "brand-kunitex", "slug": "kunitex", "status": "published", "data": { "title": "Kunitex", "sort_order": 10 } },
+			{ "id": "brand-tejrax", "slug": "tejrax", "status": "published", "data": { "title": "Tejrax", "sort_order": 11 } }
+		],
+		"shops": [
+			{
+				"id": "shop-zlote-centrum",
+				"slug": "zlote-centrum",
+				"status": "published",
+				"data": {
+					"title": "Złote Centrum",
+					"address": "Polna 14, 62-800 Kalisz",
+					"maps_url": "https://maps.app.goo.gl/tJY4N583AFMifp6d8",
+					"note": "naprzeciwko Społem",
+					"sort_order": 1
+				}
+			},
+			{
+				"id": "shop-pod-zegarem",
+				"slug": "pod-zegarem",
+				"status": "published",
+				"data": {
+					"title": "Pod Zegarem",
+					"address": "Górnośląska 76A, 62-800 Kalisz",
+					"maps_url": "https://maps.app.goo.gl/K3Uq9qp7jxPyci946",
+					"note": "na parterze",
+					"sort_order": 2
+				}
+			},
+			{
+				"id": "shop-mini-park",
+				"slug": "mini-park",
+				"status": "published",
+				"data": {
+					"title": "Mini Park",
+					"address": "Prymasa Stefana Wyszyńskiego 42a, 62-800 Kalisz",
+					"maps_url": "https://maps.app.goo.gl/Yb8K3F7PQCyH3ivB9",
+					"sort_order": 3
+				}
+			}
+		],
+		"documents": [
+			{ "id": "doc-polityka", "slug": "polityka-prywatnosci", "status": "draft", "data": { "title": "Polityka prywatności", "sort_order": 1 } },
+			{ "id": "doc-platnosc", "slug": "platnosc", "status": "draft", "data": { "title": "Płatność", "sort_order": 2 } },
+			{ "id": "doc-regulamin", "slug": "regulamin-sklepu", "status": "draft", "data": { "title": "Regulamin sklepu", "sort_order": 3 } },
+			{ "id": "doc-wysylka", "slug": "wysylka", "status": "draft", "data": { "title": "Wysyłka", "sort_order": 4 } }
+		]
+	}
+}

@@ -1,0 +1,50 @@
+---
+import { getEmDashEntry } from "emdash";
+import Base from "../layouts/Base.astro";
+
+const { entry, cacheHint } = await getEmDashEntry("company", "dane-firmy");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const c = entry?.data;
+---
+
+<Base title="Kontakt">
+	<h1>Kontakt</h1>
+	{
+		c && (
+			<dl>
+				<dt>Nazwa firmy</dt>
+				<dd {...entry.edit.title}>{c.title}</dd>
+				{c.address && (
+					<>
+						<dt>Adres firmy</dt>
+						<dd>
+							<a href={c.maps_url} target="_blank" rel="noopener noreferrer">{c.address}</a>
+						</dd>
+					</>
+				)}
+				{c.phone && (
+					<>
+						<dt>Numer telefonu</dt>
+						<dd><a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a></dd>
+					</>
+				)}
+				{c.email && (
+					<>
+						<dt>Adres e-mail</dt>
+						<dd><a href={`mailto:${c.email}`}>{c.email}</a></dd>
+					</>
+				)}
+				{c.nip && (<><dt>NIP</dt><dd>{c.nip}</dd></>)}
+				{c.regon && (<><dt>REGON</dt><dd>{c.regon}</dd></>)}
+				{c.krs && (<><dt>KRS</dt><dd>{c.krs}</dd></>)}
+			</dl>
+		)
+	}
+	<iframe
+		title="Mapa: Bracia Bień hurtownia bielizny"
+		src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d531.7855185953554!2d18.090270058012734!3d51.781739966495984!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x471ac5101b3da60d%3A0x501f9365fc7a3711!2sBracia%20Bie%C5%84%20hurtownia%20bielizny!5e0!3m2!1spl!2spl!4v1700738202950!5m2!1spl!2spl"
+		width="600"
+		height="450"
+		loading="lazy"
+		referrerpolicy="no-referrer-when-downgrade"></iframe>
+</Base>
