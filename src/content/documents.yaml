@@ -1,0 +1,5 @@
+# Dokumenty PDF w stopce. Pliki leżą w public/pdf/.
+- { id: polityka-prywatnosci, title: Polityka prywatności, file: /pdf/polityka_prywatnosci.pdf }
+- { id: platnosc, title: Płatność, file: /pdf/platnosc.pdf }
+- { id: regulamin-sklepu, title: Regulamin sklepu, file: /pdf/regulamin_sklepy.pdf }
+- { id: wysylka, title: Wysyłka, file: /pdf/wysylka.pdf }

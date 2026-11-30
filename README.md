@@ -1,55 +1,42 @@
-# EmDash Starter Template (Cloudflare)
+# Bracia Bien
 
-A general-purpose starting point for building sites with [EmDash](https://github.com/emdash-cms/emdash) on Cloudflare Workers. Includes posts, pages, categories, and tags with minimal styling -- designed as a base you can build on rather than a finished theme.
+Static website for Bracia Bień (underwear, socks and pyjamas, Kalisz), built with
+[Astro](https://astro.build) and Tailwind CSS 4 and served from Cloudflare Workers
+Static Assets. There is no database and no admin panel: content is files in this repo.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/emdash-cms/templates/tree/main/starter-cloudflare)
-
-## What's Included
-
-- Posts with category and tag archives
-- Static pages via slug routing
-- Seed data with demo content
-- D1 database and R2 storage pre-configured
-
-## Pages
-
-| Page | Route |
-|---|---|
-| Homepage | `/` |
-| All posts | `/posts` |
-| Single post | `/posts/:slug` |
-| Category archive | `/category/:slug` |
-| Tag archive | `/tag/:slug` |
-| Static pages | `/:slug` |
-| 404 | fallback |
-
-## Infrastructure
-
-- **Runtime:** Cloudflare Workers
-- **Database:** D1
-- **Storage:** R2
-- **Framework:** Astro with `@astrojs/cloudflare`
-
-## Local Development
+## Development
 
 ```bash
-bun install
-bun dev
+pnpm install
+pnpm dev        # http://localhost:4321
+pnpm build      # static files in dist/
+pnpm preview    # serve dist/ with wrangler, like production
+pnpm typecheck
 ```
 
-Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs database migrations and applies the starter seed during setup. The site is available at http://localhost:4321.
+## Editing content
 
-## Deploying
+| What | Where |
+| --- | --- |
+| Company details, phone, e-mail, social links | `src/content/company.yaml` |
+| Home page slides | `src/content/slides.yaml` + images in `src/assets/slides/` |
+| Brands and logos | `src/content/brands.yaml` + `src/assets/logos/` |
+| Shops | `src/content/shops.yaml` + `src/assets/shops/` |
+| "O nas" text | `src/content/about.md` |
+| PDF documents | `src/content/documents.yaml` + files in `public/pdf/` |
+| Gallery | drop photos into `src/assets/gallery/<category>/` |
+| Gallery categories | `src/content/categories.yaml` (`id` = folder name) |
+
+Gallery captions come from the file name (`03-pizama-damska.jpg` shows as
+"pizama damska"; a leading number only sets the order). Images are resized and
+converted to WebP at build time, so originals can be large.
+
+The build fails with a clear message if a YAML file has a typo or points at a
+missing image.
+
+## Deploy
 
 ```bash
-bun wrangler login
-bun run deploy
+pnpm wrangler login
+pnpm run deploy
 ```
-
-The first deployment provisions the named D1 database and R2 bucket from `wrangler.jsonc`. See [Deploy to Cloudflare](https://docs.emdashcms.com/deployment/cloudflare/) for production setup, or use the deploy button above.
-
-## See Also
-
-- [Node.js variant](../starter) -- same template using SQLite and local file storage
-- [All templates](../)
-- [EmDash documentation](https://docs.emdashcms.com/)

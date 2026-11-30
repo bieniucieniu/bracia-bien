@@ -1,0 +1,11 @@
+# Build scripts: allow only what the build needs (sharp optimizes images,
+# esbuild/workerd come with Astro and wrangler).
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+
+# Supply-chain hardening: skip releases younger than a day and refuse
+# dependencies from outside the registry.
+minimumReleaseAge: 1440
+blockExoticSubdeps: true

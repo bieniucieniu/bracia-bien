@@ -1,0 +1,21 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import Gallery from "../../components/Gallery.astro";
+import Base from "../../layouts/Base.astro";
+import { photos } from "../../lib/gallery";
+
+export const getStaticPaths = (async () => {
+	const categories = await getCollection("categories");
+	return categories
+		.filter((c) => photos.some((p) => p.category === c.id))
+		.map((c) => ({ params: { kategoria: c.id }, props: { label: c.data.label } }));
+}) satisfies GetStaticPaths;
+
+const { kategoria } = Astro.params;
+const { label } = Astro.props;
+---
+
+<Base title={`${label} — galeria`} class="mx-auto w-full max-w-screen-2xl px-4 py-8">
+	<Gallery category={kategoria} />
+</Base>

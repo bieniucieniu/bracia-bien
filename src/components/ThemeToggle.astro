@@ -1,0 +1,25 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<button
+	type="button"
+	data-theme-toggle
+	class="inline-flex size-9 items-center justify-center rounded-md border bg-background transition-colors hover:bg-accent hover:text-accent-foreground"
+	aria-label="Przełącz motyw jasny / ciemny"
+>
+	<Icon name="sun" class="dark:hidden" />
+	<Icon name="moon" class="hidden dark:block" />
+</button>
+
+<script>
+	// The initial theme is applied by the inline script in Base.astro <head>.
+	for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
+		button.addEventListener("click", () => {
+			const dark = document.documentElement.classList.toggle("dark");
+			try {
+				localStorage.setItem("theme", dark ? "dark" : "light");
+			} catch {}
+		});
+	}
+</script>

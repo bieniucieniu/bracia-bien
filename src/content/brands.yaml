@@ -1,0 +1,12 @@
+# Marki na ostatnim slajdzie, w tej kolejności. Logo jest opcjonalne.
+- { id: moraj, name: Moraj, logo: ../assets/logos/moraj.png }
+- { id: gabriella, name: Gabriella, logo: ../assets/logos/gabriella.png }
+- { id: lama, name: Lama, logo: ../assets/logos/lama.png }
+- { id: szata, name: Szata, logo: ../assets/logos/szata.png }
+- { id: noviti, name: Noviti, logo: ../assets/logos/noviti.jpg }
+- { id: wik, name: Wik, logo: ../assets/logos/wik.png }
+- { id: m-max, name: M-max, logo: ../assets/logos/mmax.png }
+- { id: martel, name: Martel, logo: ../assets/logos/martel.png }
+- { id: hodberg, name: Hodberg, logo: ../assets/logos/hodberg.jpeg }
+- { id: kunitex, name: Kunitex, logo: ../assets/logos/kunitex.webp }
+- { id: tejrax, name: Tejrax }

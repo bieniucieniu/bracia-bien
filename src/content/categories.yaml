@@ -1,0 +1,6 @@
+# Kategorie galerii. `id` to nazwa folderu w src/assets/gallery/.
+- { id: bielizna-damska, label: Bielizna damska }
+- { id: bielizna-meska, label: Bielizna męska }
+- { id: pizamy, label: Piżamy }
+- { id: rajstopy, label: Rajstopy }
+- { id: skarpetki, label: Skarpetki }

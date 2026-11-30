@@ -1,0 +1,141 @@
+---
+/**
+ * Scroll-snap carousel. Each direct child of the default slot is one slide.
+ * Native swipe/scroll; a small script adds arrows, dots and autoplay.
+ */
+import Icon from "./Icon.astro";
+
+interface Props {
+	label: string;
+	count: number;
+	/** Autoplay interval in ms, or false to disable. */
+	autoplay?: number | false;
+	class?: string;
+}
+const { label, count, autoplay = 6000, class: className } = Astro.props;
+const controls = count > 1;
+const button =
+	"absolute top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-accent/80 text-accent-foreground opacity-0 shadow transition-opacity group-hover:opacity-80 focus-visible:opacity-100 hover:opacity-100 pointer-coarse:hidden";
+---
+
+<div
+	data-slider
+	data-autoplay={controls && autoplay ? autoplay : undefined}
+	class:list={["group relative", className]}
+	role="region"
+	aria-roledescription="karuzela"
+	aria-label={label}
+>
+	<div
+		data-track
+		class="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none *:w-full *:shrink-0 *:snap-center"
+		tabindex="0"
+	>
+		<slot />
+	</div>
+
+	{
+		controls && (
+			<>
+				<button type="button" data-prev class:list={[button, "left-3"]} aria-label="Poprzedni slajd">
+					<Icon name="chevron-left" />
+				</button>
+				<button type="button" data-next class:list={[button, "right-3"]} aria-label="Następny slajd">
+					<Icon name="chevron-right" />
+				</button>
+				<div class="absolute inset-x-0 bottom-2 z-10 flex items-center justify-center gap-2">
+					{autoplay && (
+						<button
+							type="button"
+							data-pause
+							aria-pressed="false"
+							aria-label="Zatrzymaj automatyczne przewijanie"
+							class="inline-flex size-6 items-center justify-center rounded-full bg-accent/80 text-accent-foreground"
+						>
+							<Icon name="pause" size={12} class="in-aria-pressed:hidden" />
+							<Icon name="play" size={12} class="hidden in-aria-pressed:block" />
+						</button>
+					)}
+					{Array.from({ length: count }, (_, i) => (
+						<button
+							type="button"
+							data-dot={i}
+							aria-label={`Slajd ${i + 1} z ${count}`}
+							class="size-2.5 rounded-full bg-foreground/30 transition-colors aria-[current=true]:bg-foreground/80"
+						/>
+					))}
+				</div>
+			</>
+		)
+	}
+</div>
+
+<script>
+	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+	for (const root of document.querySelectorAll<HTMLElement>("[data-slider]")) {
+		const track = root.querySelector<HTMLElement>("[data-track]")!;
+		const slides = [...track.children] as HTMLElement[];
+		const dots = [...root.querySelectorAll<HTMLButtonElement>("[data-dot]")];
+		const pause = root.querySelector<HTMLButtonElement>("[data-pause]");
+		if (slides.length < 2) continue;
+
+		let current = 0;
+		let paused = false;
+		let hovered = false;
+
+		const go = (i: number) => {
+			const idx = (i + slides.length) % slides.length;
+			track.scrollTo({
+				left: slides[idx].offsetLeft - track.offsetLeft,
+				behavior: reducedMotion.matches ? "auto" : "smooth",
+			});
+		};
+
+		const visible = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (!e.isIntersecting) continue;
+					current = slides.indexOf(e.target as HTMLElement);
+					slides.forEach((s, i) => s.setAttribute("aria-hidden", String(i !== current)));
+					dots.forEach((d, i) => d.setAttribute("aria-current", String(i === current)));
+				}
+			},
+			{ root: track, threshold: 0.6 },
+		);
+		slides.forEach((s, i) => {
+			s.setAttribute("role", "group");
+			s.setAttribute("aria-roledescription", "slajd");
+			s.setAttribute("aria-label", `${i + 1} z ${slides.length}`);
+			visible.observe(s);
+		});
+
+		root.querySelector("[data-prev]")?.addEventListener("click", () => go(current - 1));
+		root.querySelector("[data-next]")?.addEventListener("click", () => go(current + 1));
+		dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
+		track.addEventListener("keydown", (e) => {
+			if (e.key === "ArrowLeft") (e.preventDefault(), go(current - 1));
+			if (e.key === "ArrowRight") (e.preventDefault(), go(current + 1));
+		});
+
+		const interval = Number(root.dataset.autoplay);
+		if (!interval || reducedMotion.matches) {
+			pause?.remove();
+			continue;
+		}
+		root.addEventListener("pointerenter", () => (hovered = true));
+		root.addEventListener("pointerleave", () => (hovered = false));
+		pause?.addEventListener("click", () => {
+			paused = !paused;
+			pause.setAttribute("aria-pressed", String(paused));
+			pause.setAttribute(
+				"aria-label",
+				paused ? "Wznów automatyczne przewijanie" : "Zatrzymaj automatyczne przewijanie",
+			);
+		});
+		setInterval(() => {
+			if (paused || hovered || document.hidden || root.contains(document.activeElement)) return;
+			go(current + 1);
+		}, interval);
+	}
+</script>

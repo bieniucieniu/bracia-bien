@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "astro-dev", "runtimeExecutable": "pnpm", "runtimeArgs": ["exec", "astro", "dev", "--port", "4399"], "port": 4399 },
+    { "name": "wrangler-preview", "runtimeExecutable": "pnpm", "runtimeArgs": ["exec", "wrangler", "dev", "--port", "8799"], "port": 8799 }
+  ]
+}

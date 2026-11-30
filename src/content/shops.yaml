@@ -1,0 +1,18 @@
+# Sklepy w Kaliszu, w tej kolejności.
+- id: zlote-centrum
+  name: Złote Centrum
+  address: Polna 14, 62-800 Kalisz
+  mapsUrl: https://maps.app.goo.gl/tJY4N583AFMifp6d8
+  note: naprzeciwko Społem
+  photo: ../assets/shops/zlote_centrum.jpg
+- id: pod-zegarem
+  name: Pod Zegarem
+  address: Górnośląska 76A, 62-800 Kalisz
+  mapsUrl: https://maps.app.goo.gl/K3Uq9qp7jxPyci946
+  note: na parterze
+  photo: ../assets/shops/pod_zegarem.jpg
+- id: mini-park
+  name: Mini Park
+  address: Prymasa Stefana Wyszyńskiego 42a, 62-800 Kalisz
+  mapsUrl: https://maps.app.goo.gl/Yb8K3F7PQCyH3ivB9
+  photo: ../assets/shops/mini_park.jpg

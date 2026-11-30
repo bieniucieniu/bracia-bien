@@ -1,0 +1,13 @@
+# Slajdy na stronie głównej, w tej kolejności.
+- id: bielizna
+  title: Oferujemy szeroki wybór bielizny damskiej, jak i męskiej.
+  text: takich marek jak Lama czy Moraj
+  image: ../assets/slides/lama.webp
+- id: pizamy
+  title: U nas znajdziesz piżamę dla siebie
+  text: Szeroka oferta piżam od Moraj, Lama, Martel, Szata, M-max i Kuba w wielu rozmiarach (xs-6xl)
+  image: ../assets/slides/moraj.webp
+- id: rajstopy
+  title: Posiadamy w ofercie szeroki wybór rajstop
+  text: Wiele wzorów i kolorów, matowe i z połyskiem
+  image: ../assets/slides/gabriella.webp

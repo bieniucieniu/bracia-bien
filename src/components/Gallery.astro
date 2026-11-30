@@ -1,0 +1,63 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import { photos } from "../lib/gallery";
+
+interface Props {
+	/** Category id to show, or undefined for all photos. */
+	category?: string;
+}
+const { category } = Astro.props;
+
+const categories = (await getCollection("categories")).filter((c) =>
+	photos.some((p) => p.category === c.id),
+);
+const shown = category ? photos.filter((p) => p.category === category) : photos;
+const chip =
+	"inline-flex h-9 items-center rounded-full border px-4 text-sm transition-colors hover:bg-accent aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
+---
+
+<h1 class="mb-6 font-display text-4xl font-bold">Galeria produktów</h1>
+
+{
+	categories.length > 1 && (
+		<nav aria-label="Kategorie" class="mb-8 flex flex-wrap gap-2">
+			<a href="/gallery" class={chip} aria-current={!category ? "page" : undefined}>
+				wszystkie
+			</a>
+			{categories.map((c) => (
+				<a
+					href={`/gallery/${c.id}`}
+					class={chip}
+					aria-current={category === c.id ? "page" : undefined}
+				>
+					{c.data.label}
+				</a>
+			))}
+		</nav>
+	)
+}
+
+{
+	shown.length === 0 ? (
+		<p class="py-20 text-center text-muted-foreground">Brak zdjęć.</p>
+	) : (
+		<ul class="columns-1 gap-4 sm:columns-2 lg:columns-3 xl:columns-4">
+			{shown.map((p, i) => (
+				<li class="mb-4 break-inside-avoid">
+					<figure class="overflow-hidden rounded-xl border bg-card shadow-sm">
+						<Image
+							src={p.image}
+							alt={p.caption}
+							loading={i < 4 ? "eager" : "lazy"}
+							widths={[400, 800, 1200]}
+							sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+							class="h-auto w-full"
+						/>
+						{p.caption && <figcaption class="px-4 py-3 text-sm">{p.caption}</figcaption>}
+					</figure>
+				</li>
+			))}
+		</ul>
+	)
+}

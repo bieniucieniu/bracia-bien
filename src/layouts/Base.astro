@@ -1,53 +1,27 @@
 ---
-import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
-import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
-import { createPublicPageContext } from "emdash/page";
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { Font } from "astro:assets";
+import { getEntry } from "astro:content";
+import Navbar from "../components/Navbar.astro";
+import "../styles/global.css";
 
 interface Props {
-	title: string;
-	pageTitle?: string | null;
-	description?: string | null;
-	image?: string | null;
-	canonical?: string | null;
-	/** Pass content reference for plugin page contributions on content pages */
-	content?: { collection: string; id: string; slug?: string | null };
+	title?: string;
+	description?: string;
+	/** Extra classes for <main> */
+	class?: string;
 }
 
-const { title, pageTitle, description, image, canonical, content } =
+const SITE = "Bracia Bien";
+const { title, description = "Bielizna, skarpetki, piżamy — hurtownia i sklepy w Kaliszu", class: mainClass } =
 	Astro.props;
-const [settingsResult, menuResult] = await Promise.all([
-	getSiteSettingsWithCacheHint(),
-	getMenuWithCacheHint("primary"),
-]);
-if (Astro.cache?.enabled) {
-	Astro.cache.set(settingsResult.cacheHint);
-	Astro.cache.set(menuResult.cacheHint);
-}
+const fullTitle = title ? `${title} — ${SITE}` : SITE;
+const company = (await getEntry("company", "firma"))!.data;
 
-const { siteTitle, siteTagline, siteLogo } = resolveStarterSiteIdentity(
-	settingsResult.data,
-);
-const titleIncludesSiteName =
-	title === siteTitle ||
-	title.endsWith(` | ${siteTitle}`) ||
-	title.endsWith(` — ${siteTitle}`);
-const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
-const pageDescription = description ?? siteTagline;
-const menu = menuResult.data;
-
-const pageCtx = createPublicPageContext({
-	Astro,
-	kind: content ? "content" : "custom",
-	pageType: "website",
-	title: fullTitle,
-	pageTitle: pageTitle ?? title,
-	description: pageDescription,
-	canonical,
-	image,
-	content,
-	siteName: siteTitle,
-});
+const menu = [
+	{ label: "o nas", url: "/#o-nas" },
+	{ label: "informacje", url: "/info" },
+	{ label: "galeria produktów", url: "/gallery" },
+];
 ---
 
 <!doctype html>
@@ -56,44 +30,33 @@ const pageCtx = createPublicPageContext({
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
-		<EmDashHead page={pageCtx} />
+		<meta name="description" content={description} />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:locale" content="pl_PL" />
+		<script is:inline>
+			// Apply the saved or system theme before first paint.
+			(() => {
+				let theme = null;
+				try {
+					theme = localStorage.getItem("theme");
+				} catch {}
+				const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+				document.documentElement.classList.toggle("dark", dark);
+			})();
+		</script>
+		<Font cssVariable="--font-roboto-slab" preload />
+		<Font cssVariable="--font-playfair" />
 	</head>
-	<body>
-		<EmDashBodyStart page={pageCtx} />
+	<body class="flex min-h-svh flex-col">
+		<Navbar items={menu} instagram={company.instagram} facebook={company.facebook} />
 
-		<header>
-			<nav>
-				<a href="/">
-					{
-						siteLogo ? (
-							<img
-								src={siteLogo.url}
-								alt={siteLogo.alt || siteTitle}
-								style="height:48px;width:auto;margin:-8px 0;display:block;"
-							/>
-						) : (
-							siteTitle
-						)
-					}
-				</a>
-				{
-					menu?.items.map((item) => (
-						<a
-							href={item.url}
-							target={item.target}
-							rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-						>
-							{item.label}
-						</a>
-					))
-				}
-			</nav>
-		</header>
-
-		<main>
+		<main class:list={["flex-1 pt-24 md:pt-14", mainClass]}>
 			<slot />
 		</main>
 
-		<EmDashBodyEnd page={pageCtx} />
+		<footer class="border-t py-6 text-center text-sm text-muted-foreground">
+			© {new Date().getFullYear()} {company.name}
+		</footer>
 	</body>
 </html>

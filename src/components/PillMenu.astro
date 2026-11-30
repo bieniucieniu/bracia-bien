@@ -1,0 +1,51 @@
+---
+/**
+ * Contact-style link list with a highlight that glides to the hovered or focused
+ * item and expands back over the whole panel when the pointer leaves.
+ * Mark each item with `data-pill-item`.
+ */
+interface Props {
+	/** CSS colour of the moving highlight. */
+	highlight: string;
+	class?: string;
+}
+const { highlight, class: className } = Astro.props;
+---
+
+<div data-pill class:list={["relative isolate overflow-hidden", className]}>
+	<span
+		data-pill-highlight
+		aria-hidden="true"
+		class="pointer-events-none absolute -z-10 transition-all duration-300 ease-out motion-reduce:transition-none"
+		style={`background:${highlight};left:0;top:0;width:100%;height:100%;`}
+	></span>
+	<slot />
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>("[data-pill]")) {
+		const hl = root.querySelector<HTMLElement>("[data-pill-highlight]")!;
+		const rest = () => {
+			Object.assign(hl.style, { left: "0", top: "0", width: "100%", height: "100%", borderRadius: "0" });
+		};
+		const moveTo = (item: HTMLElement) => {
+			const r = root.getBoundingClientRect();
+			const b = item.getBoundingClientRect();
+			Object.assign(hl.style, {
+				left: `${b.left - r.left}px`,
+				top: `${b.top - r.top}px`,
+				width: `${b.width}px`,
+				height: `${b.height}px`,
+				borderRadius: "10px",
+			});
+		};
+		for (const item of root.querySelectorAll<HTMLElement>("[data-pill-item]")) {
+			item.addEventListener("pointerenter", () => moveTo(item));
+			item.addEventListener("focusin", () => moveTo(item));
+		}
+		root.addEventListener("pointerleave", rest);
+		root.addEventListener("focusout", (e) => {
+			if (!root.contains(e.relatedTarget as Node)) rest();
+		});
+	}
+</script>

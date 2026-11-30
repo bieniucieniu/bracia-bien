@@ -1,0 +1,68 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.png";
+import Icon from "./Icon.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props {
+	items: { label: string; url: string }[];
+	instagram?: string;
+	facebook?: string;
+}
+const { items, instagram, facebook } = Astro.props;
+const path = Astro.url.pathname;
+const social = [
+	{ href: instagram, icon: "instagram", label: "Instagram" },
+	{ href: facebook, icon: "facebook", label: "Facebook" },
+] as const;
+---
+
+<header class="fixed inset-x-0 top-0 z-40 border-b bg-background/90 backdrop-blur">
+	<nav
+		class="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 md:grid md:grid-cols-3"
+		aria-label="Menu główne"
+	>
+		<a href="/" class="shrink-0 opacity-70 transition-opacity hover:opacity-100">
+			<Image src={logo} alt="Bracia Bien" height={32} loading="eager" class="h-8 w-auto dark:rounded dark:bg-white dark:px-1" />
+		</a>
+
+		<ul
+			class="order-last flex w-full justify-center md:order-none md:w-auto"
+		>
+			{
+				items.map((item) => (
+					<li>
+						<a
+							href={item.url}
+							aria-current={path === item.url ? "page" : undefined}
+							class="inline-flex h-9 items-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap sm:px-4 sm:text-base transition-colors hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent"
+						>
+							{item.label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+
+		<div class="flex items-center justify-end gap-1.5">
+			{
+				social.map(
+					(s) =>
+						s.href && (
+							<a
+								href={s.href}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={s.label}
+								class="inline-flex size-9 items-center justify-center rounded-md border opacity-60 transition-opacity hover:opacity-100"
+							>
+								<Icon name={s.icon} />
+							</a>
+						),
+				)
+			}
+			<span class="mx-1 h-8 w-px bg-border" aria-hidden="true"></span>
+			<ThemeToggle />
+		</div>
+	</nav>
+</header>

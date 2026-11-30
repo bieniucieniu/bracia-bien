@@ -1,126 +1,203 @@
 ---
-import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
-import { Image, PortableText } from "emdash/ui";
+import { Image } from "astro:assets";
+import { getCollection, getEntry, render } from "astro:content";
+import Card from "../components/Card.astro";
+import Icon from "../components/Icon.astro";
+import PillMenu from "../components/PillMenu.astro";
+import Slider from "../components/Slider.astro";
 import Base from "../layouts/Base.astro";
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
-import { fileUrl } from "../utils/media";
 
-const byOrder = { sort_order: "asc" } as const;
+const [slides, brands, shops, documents, about, company] = await Promise.all([
+	getCollection("slides"),
+	getCollection("brands"),
+	getCollection("shops"),
+	getCollection("documents"),
+	getEntry("pages", "about"),
+	getEntry("company", "firma"),
+]);
+const { Content: AboutContent } = await render(about!);
+const c = company!.data;
+const brandNames = brands.map((b) => b.data.name).join(", ");
 
-const [slides, brands, shops, documents, about, company, settings] =
-	await Promise.all([
-		getEmDashCollection("slides", { status: "published", orderBy: byOrder }),
-		getEmDashCollection("brands", { status: "published", orderBy: byOrder }),
-		getEmDashCollection("shops", { status: "published", orderBy: byOrder }),
-		getEmDashCollection("documents", { status: "published", orderBy: byOrder }),
-		getEmDashEntry("pages", "o-nas"),
-		getEmDashEntry("company", "dane-firmy"),
-		getSiteSettings(),
-	]);
+const contacts = [
+	{ label: c.phone, href: `tel:${c.phone.replace(/\s/g, "")}` },
+	{ label: c.email, href: `mailto:${c.email}` },
+	{ label: c.address, href: c.mapsUrl, external: true },
+	{ label: "więcej", href: "/info" },
+];
 
-if (Astro.cache?.enabled) {
-	for (const r of [slides, brands, shops, documents, about, company]) {
-		Astro.cache.set(r.cacheHint);
-	}
-}
-
-const { siteTitle, siteTagline } = resolveStarterSiteIdentity(settings);
-const c = company.entry?.data;
+const pill = "w-fit rounded-[10px] px-4 py-2 text-zinc-900 hover:underline";
 ---
 
-<Base title={siteTitle} description={siteTagline}>
-	<section aria-label="Oferta">
-		{
-			slides.entries.map((slide) => (
-				<article>
-					{slide.data.image && <Image image={slide.data.image} priority />}
-					<h2 {...slide.edit.title}>{slide.data.title}</h2>
-					{slide.data.text && <p {...slide.edit.text}>{slide.data.text}</p>}
-				</article>
-			))
-		}
-	</section>
+<Base>
+	<h1 class="sr-only">Bracia Bien — bielizna, skarpetki, piżamy</h1>
 
-	<section aria-label="Marki">
-		<ul>
+	<!-- Hero -->
+	<section class="px-4 pt-4" aria-label="Oferta">
+		<Slider
+			label="Nasza oferta"
+			count={slides.length + 1}
+			class="mx-auto max-w-screen-2xl sm:h-[min(calc(100svh-8rem),900px)] sm:min-h-[480px]"
+		>
 			{
-				brands.entries.map((brand) => (
-					<li>
-						{brand.data.logo ? (
-							<Image image={brand.data.logo} width={150} height={100} />
-						) : (
-							brand.data.title
-						)}
-					</li>
+				slides.map((slide, i) => (
+					<div class="relative flex h-full flex-col items-center justify-center gap-4 sm:grid sm:place-items-center">
+						<Image
+							src={slide.data.image}
+							alt=""
+							loading={i === 0 ? "eager" : "lazy"}
+							fetchpriority={i === 0 ? "high" : "auto"}
+							widths={[640, 960, 1280, 1920]}
+							sizes="(min-width: 1536px) 1536px, 100vw"
+							class="pointer-events-none min-h-0 w-full rounded-lg object-contain select-none sm:h-full sm:w-auto"
+						/>
+						<Card class="mx-4 max-w-md p-5 sm:absolute sm:right-[10%] sm:bottom-10 sm:mx-0 sm:p-6">
+							<h2 class="font-display text-lg font-semibold sm:text-xl">{slide.data.title}</h2>
+							{slide.data.text && (
+								<p class="mt-2 text-sm text-muted-foreground">{slide.data.text}</p>
+							)}
+						</Card>
+					</div>
 				))
 			}
-		</ul>
-	</section>
-
-	{
-		about.entry && (
-			<section id="o-nas">
-				<h2 {...about.entry.edit.title}>{about.entry.data.title}</h2>
-				{about.entry.data.image && <Image image={about.entry.data.image} />}
-				<PortableText value={about.entry.data.content} />
-			</section>
-		)
-	}
-
-	<section aria-label="Nasze sklepy">
-		<h2>Zapraszamy także do naszych sklepów w Kaliszu</h2>
-		<ul>
-			{
-				shops.entries.map((shop) => (
-					<li>
-						{shop.data.photo && <Image image={shop.data.photo} />}
-						<h3 {...shop.edit.title}>{shop.data.title}</h3>
-						{shop.data.maps_url ? (
-							<a href={shop.data.maps_url} target="_blank" rel="noopener noreferrer">
-								{shop.data.address}
-							</a>
-						) : (
-							<span>{shop.data.address}</span>
-						)}
-						{shop.data.note && <p>{shop.data.note}</p>}
-					</li>
-				))
-			}
-		</ul>
-	</section>
-
-	<footer id="kontakt">
-		{
-			c && (
-				<section>
-					<h2>Skontaktuj się z nami</h2>
-					<ul>
-						{c.phone && <li><a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a></li>}
-						{c.email && <li><a href={`mailto:${c.email}`}>{c.email}</a></li>}
-						{c.address && (
-							<li>
-								<a href={c.maps_url} target="_blank" rel="noopener noreferrer">{c.address}</a>
+			<div class="flex h-full flex-col items-center justify-center gap-8 px-4 py-6">
+				<div class="text-center">
+					<h2 class="font-display text-2xl font-bold sm:text-4xl">
+						Bieliznę i piżamy tych marek znajdziesz u nas
+					</h2>
+					<p class="mt-2 text-sm text-muted-foreground">{brandNames}</p>
+				</div>
+				<ul class="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+					{
+						brands.map((brand) => (
+							<li class="grid h-16 w-24 place-items-center rounded-lg bg-white p-1.5 sm:h-24 sm:w-36 sm:p-2">
+								{brand.data.logo ? (
+									<Image
+										src={brand.data.logo}
+										alt={brand.data.name}
+										height={80}
+										class="max-h-full w-auto object-contain"
+									/>
+								) : (
+									<span class="font-display text-lg text-zinc-800">{brand.data.name}</span>
+								)}
 							</li>
-						)}
-						<li><a href="/info">więcej</a></li>
-					</ul>
-				</section>
-			)
-		}
-		{
-			documents.entries.length > 0 && (
-				<section>
-					<h2>Informacje</h2>
-					<ul>
-						{documents.entries.map((doc) => {
-							const url = fileUrl(Astro, doc.data.file);
-							return url ? (
-								<li><a href={url} target="_blank" rel="noopener noreferrer">{doc.data.title}</a></li>
-							) : null;
-						})}
-					</ul>
-				</section>
-			)
-		}
-	</footer>
+						))
+					}
+				</ul>
+			</div>
+		</Slider>
+	</section>
+
+	<!-- About + shops -->
+	<section id="o-nas" class="mt-10 scroll-mt-24 bg-red-400 py-10 md:scroll-mt-14 dark:bg-red-900">
+		<div
+			class="mx-auto grid max-w-screen-2xl gap-4 px-4 sm:px-10 lg:grid-cols-[2fr_2fr_minmax(260px,1fr)] lg:px-20"
+		>
+			{
+				about!.data.image && (
+					<Image
+						src={about!.data.image}
+						alt="Hurtownia Bracia Bien"
+						widths={[480, 900]}
+						sizes="(min-width: 1024px) 33vw, 0px"
+						class="hidden h-full w-full rounded-xl border-4 border-primary object-cover drop-shadow-md lg:block"
+					/>
+				)
+			}
+
+			<div class="flex flex-col gap-4">
+				<Card class="flex-1 bg-orange-100 p-6 dark:bg-orange-950">
+					<h2 class="mb-2 font-display text-2xl font-semibold">{about!.data.title}</h2>
+					<div class="space-y-2 leading-relaxed [&_a]:text-indigo-600 [&_a]:hover:underline dark:[&_a]:text-indigo-300">
+						<AboutContent />
+					</div>
+				</Card>
+				<Card class="flex items-center justify-between gap-4 px-6 py-5 sm:px-10">
+					<h2 class="font-display text-xl font-semibold">
+						Zapraszamy także do naszych sklepów w Kaliszu
+					</h2>
+					<Icon name="arrow-right" class="hidden shrink-0 lg:block" size={24} />
+				</Card>
+			</div>
+
+			<Slider label="Nasze sklepy" count={shops.length} class="mx-auto w-full max-w-[320px] lg:max-w-none">
+				{
+					shops.map((shop) => (
+						<Card as="article" class="h-full overflow-hidden">
+							{shop.data.photo && (
+								<Image
+									src={shop.data.photo}
+									alt={`Sklep ${shop.data.name}`}
+									widths={[320, 640]}
+									sizes="320px"
+									class="pointer-events-none aspect-[3/2] w-full object-cover select-none"
+								/>
+							)}
+							<div class="p-5">
+								<h3 class="font-display text-lg font-semibold">{shop.data.name}</h3>
+								<p class="mt-1 text-sm text-muted-foreground">
+									{shop.data.mapsUrl ? (
+										<a
+											href={shop.data.mapsUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="hover:underline"
+										>
+											{shop.data.address}
+										</a>
+									) : (
+										shop.data.address
+									)}
+									{shop.data.note && (
+										<>
+											<br />
+											{shop.data.note}
+										</>
+									)}
+								</p>
+							</div>
+						</Card>
+					))
+				}
+			</Slider>
+		</div>
+	</section>
+
+	<!-- Contact + documents -->
+	<section id="kontakt" class="grid min-h-[60svh] grid-cols-1 xl:grid-cols-3">
+		<PillMenu highlight="lightblue" class="flex bg-red-500 px-6 py-16 xl:col-span-2">
+			<div class="m-auto flex flex-col">
+				<h2 class="mb-8 font-display text-4xl font-bold text-zinc-800">
+					Skontaktuj się <br /> z nami
+				</h2>
+				{
+					contacts.map((item) => (
+						<a
+							data-pill-item
+							href={item.href}
+							target={item.external ? "_blank" : undefined}
+							rel={item.external ? "noopener noreferrer" : undefined}
+							class={pill}
+						>
+							{item.label}
+						</a>
+					))
+				}
+			</div>
+		</PillMenu>
+
+		<PillMenu highlight="pink" class="flex bg-sky-100 px-6 py-16">
+			<div class="m-auto flex flex-col">
+				<h2 class="mb-8 font-display text-4xl font-bold text-zinc-800">Informacje</h2>
+				{
+					documents.map((doc) => (
+						<a data-pill-item href={doc.data.file} target="_blank" rel="noopener noreferrer" class={pill}>
+							{doc.data.title}
+						</a>
+					))
+				}
+			</div>
+		</PillMenu>
+	</section>
 </Base>
