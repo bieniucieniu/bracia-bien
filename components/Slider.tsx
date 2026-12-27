@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
-import { twMerge } from "tailwind-merge"
-import { v4 as uuidv4 } from "uuid"
+"use client"
+import { useEffect, useState } from "react"
+import { AnimatePresence, motion, type Variants } from "framer-motion"
 import { ArrowLeft, ArrowRight } from "lucide-react"
-const variants: Parameters<typeof motion.div>[0]["variants"] = {
-  enter: ({
-    direction,
-    dim,
-  }: {
-    direction: "left" | "right"
-    dim: { x: number; y: number }
-  }) => ({
+import { cn } from "@/lib/utils"
+
+type Direction = "left" | "right"
+type Slide = { idx: number; direction: Direction }
+
+const AUTO_SLIDE_MS = 6000
+
+const variants: Variants = {
+  enter: (direction: Direction) => ({
     zIndex: 0,
-    x: { left: -dim.x, right: dim.x }[direction],
+    x: direction === "right" ? "100%" : "-100%",
     opacity: 0,
     position: "absolute",
   }),
@@ -21,103 +21,56 @@ const variants: Parameters<typeof motion.div>[0]["variants"] = {
     x: 0,
     opacity: 1,
   },
-  exit: ({
-    direction,
-    dim,
-  }: {
-    direction: "left" | "right"
-    dim: { x: number; y: number }
-  }) => ({
-    zindex: 0,
-    x: { left: dim.x, right: -dim.x }[direction],
+  exit: (direction: Direction) => ({
+    zIndex: 0,
+    x: direction === "right" ? "-100%" : "100%",
     opacity: 0,
     position: "absolute",
   }),
 }
 
 const swipeConfidenceThreshold = 10000
-const swipePower = (offset: number, velocity: number) => {
-  return Math.abs(offset) * velocity
+
+function move({ idx }: Slide, direction: Direction, length: number): Slide {
+  const step = direction === "right" ? 1 : length - 1
+  return { idx: (idx + step) % length, direction }
 }
 
-type Slide = { idx: number; direction: "left" | "right" }
+const arrowClass =
+  "absolute z-10 top-[calc(50%_-_20px)] flex size-10 items-center justify-center rounded-full bg-accent opacity-0 md:opacity-50 hover:opacity-70 transition-all select-none"
 
 export default function Slider({
   className,
   length,
   renderer,
-  autoSlide = 6000,
 }: {
   className?: string
   renderer: (idx: number) => React.ReactNode
   length: number
-  autoSlide?: number | false
 }) {
   const [lock, setLock] = useState(false)
+  const [slide, setSlide] = useState<Slide>({ idx: 0, direction: "right" })
 
-  const reducer = useCallback(
-    (state: Slide, action: "next" | "previous"): Slide => {
-      setLock(false)
-      switch (action) {
-        case "next":
-          return {
-            idx: (state.idx + 1) % length,
-            direction: "right",
-          }
-        case "previous":
-          return {
-            idx: state.idx === 0 ? length - 1 : state.idx - 1,
-            direction: "left",
-          }
-      }
-    },
-    [length],
-  )
-
-  const [state, dispach] = useReducer(reducer, {
-    idx: 0,
-    direction: "right",
-  })
-
-  const ref = useRef<HTMLDivElement>(null!)
-  const [dim, setDim] = useState({
-    x: 0,
-    y: 0,
-  })
+  function go(direction: Direction) {
+    setLock(false)
+    setSlide((s) => move(s, direction, length))
+  }
 
   useEffect(() => {
-    setDim({
-      x: ref.current.clientWidth,
-      y: ref.current.clientHeight,
-    })
-  }, [state])
-
-  useEffect(() => {
-    if (!autoSlide) return
-    const interval = setInterval(
-      () => {
-        if (!lock) dispach("next")
-      },
-      autoSlide ?? 1000 * 6,
+    if (lock) return
+    const timer = setTimeout(
+      () => setSlide((s) => move(s, "right", length)),
+      AUTO_SLIDE_MS,
     )
-    return () => clearInterval(interval)
-  }, [state, autoSlide, lock])
+    return () => clearTimeout(timer)
+  }, [slide, lock, length])
 
   return (
-    <div className={twMerge("relative group", className)}>
-      <AnimatePresence
-        custom={{
-          direction: state.direction,
-          dim,
-        }}
-      >
+    <div className={cn("relative group", className)}>
+      <AnimatePresence custom={slide.direction}>
         <motion.div
-          ref={ref}
-          custom={{
-            direction: state.direction,
-            dim,
-          }}
-          key={uuidv4()}
+          key={slide.idx}
+          custom={slide.direction}
           variants={variants}
           className="h-full w-full"
           initial="enter"
@@ -131,29 +84,29 @@ export default function Slider({
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={1}
           onDragEnd={(_, { offset, velocity }) => {
-            const swipe = swipePower(offset.x, velocity.x)
+            const swipe = Math.abs(offset.x) * velocity.x
 
             if (swipe < -swipeConfidenceThreshold) {
-              dispach("next")
+              go("right")
             } else if (swipe > swipeConfidenceThreshold) {
-              dispach("previous")
+              go("left")
             }
           }}
         >
-          {renderer(state.idx)}
+          {renderer(slide.idx)}
         </motion.div>
       </AnimatePresence>
       <button
-        className="absolute z-10 top-[calc(50%_-_20px)] left-[15px] w-[40px] h-[40px] rounded-full bg-accent opacity-0 md:opacity-50 hover:opacity-70 transition-all select-none"
-        onClick={() => dispach("previous")}
+        className={cn(arrowClass, "left-[15px]")}
+        onClick={() => go("left")}
       >
-        <ArrowLeft className="absolute top-1/2 -translate-y-1/2 right-1/2 translate-x-1/2" />
+        <ArrowLeft />
       </button>
       <button
-        className="absolute z-10 top-[calc(50%_-_20px)] right-[15px] w-[40px] h-[40px] rounded-full bg-accent opacity-0 md:opacity-50 hover:opacity-70 transition-all select-none"
-        onClick={() => dispach("next")}
+        className={cn(arrowClass, "right-[15px]")}
+        onClick={() => go("right")}
       >
-        <ArrowRight className="absolute top-1/2 -translate-y-1/2 right-1/2 translate-x-1/2" />
+        <ArrowRight />
       </button>
       <button
         onClick={() => setLock((s) => !s)}

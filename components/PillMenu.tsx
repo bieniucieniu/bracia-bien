@@ -1,7 +1,7 @@
 "use client"
-import { forwardRef, useId, createContext, useContext, useState } from "react"
-import { twMerge } from "tailwind-merge"
+import { useId, createContext, useContext, useState } from "react"
 import { motion } from "framer-motion"
+import { cn } from "@/lib/utils"
 
 type PillContext = {
   state: string
@@ -22,86 +22,75 @@ function usePillContext() {
   return context
 }
 
-const MenuRoot = forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & { styleMotion?: {} }
->(
-  (
-    { className, children, styleMotion = { backgroundColor: "red" }, ...props },
-    ref,
-  ) => {
-    const [state, setState] = useState<string>("")
-    const layoutId = useId()
-    return (
-      <div
-        ref={ref}
-        {...props}
-        className={twMerge("relative", className)}
-        onMouseLeave={() => setState("")}
-      >
-        <PillContext.Provider
-          value={{ state, setState, styleMotion, layoutId }}
-        >
-          {state === "" ? (
-            <motion.div
-              layoutId={layoutId}
-              style={{
-                position: "absolute",
-                inset: -10,
-                ...styleMotion,
-              }}
-              transition={{ duration: 0.3 }}
-            ></motion.div>
-          ) : null}
-          {children}
-        </PillContext.Provider>
-      </div>
-    )
-  },
-)
-
-MenuRoot.displayName = "PillMenuRoot"
-
-interface ItemProps extends React.HTMLAttributes<HTMLDivElement> {
-  classNameMotion?: string
-  styleMotion?: Parameters<typeof motion.div>[0]["style"]
-}
-
-const MenuItem = forwardRef<HTMLDivElement, ItemProps>(
-  ({ className, children, styleMotion, ...props }, ref) => {
-    const {
-      state,
-      setState,
-      styleMotion: styleMotionRoot,
-      layoutId,
-    } = usePillContext()
-    const id = useId()
-    return (
-      <div
-        ref={ref}
-        className={twMerge("relative", className)}
-        onMouseOver={() => setState(id)}
-        {...props}
-      >
-        {id === state ? (
+function MenuRoot({
+  className,
+  children,
+  styleMotion,
+  ...props
+}: React.ComponentProps<"div"> & { styleMotion: PillContext["styleMotion"] }) {
+  const [state, setState] = useState<string>("")
+  const layoutId = useId()
+  return (
+    <div
+      {...props}
+      className={cn("relative", className)}
+      onMouseLeave={() => setState("")}
+    >
+      <PillContext.Provider value={{ state, setState, styleMotion, layoutId }}>
+        {state === "" ? (
           <motion.div
             layoutId={layoutId}
             style={{
               position: "absolute",
-              inset: 0,
-              zIndex: -10,
-              ...styleMotionRoot,
+              inset: -10,
               ...styleMotion,
             }}
             transition={{ duration: 0.3 }}
-          ></motion.div>
+          />
         ) : null}
         {children}
-      </div>
-    )
-  },
-)
+      </PillContext.Provider>
+    </div>
+  )
+}
 
-MenuItem.displayName = "PillMenuItem"
+function MenuItem({
+  className,
+  children,
+  styleMotion,
+  ...props
+}: React.ComponentProps<"div"> & {
+  styleMotion?: PillContext["styleMotion"]
+}) {
+  const {
+    state,
+    setState,
+    styleMotion: styleMotionRoot,
+    layoutId,
+  } = usePillContext()
+  const id = useId()
+  return (
+    <div
+      className={cn("relative", className)}
+      onMouseOver={() => setState(id)}
+      {...props}
+    >
+      {id === state ? (
+        <motion.div
+          layoutId={layoutId}
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: -10,
+            ...styleMotionRoot,
+            ...styleMotion,
+          }}
+          transition={{ duration: 0.3 }}
+        />
+      ) : null}
+      {children}
+    </div>
+  )
+}
 
 export { MenuRoot, MenuItem }

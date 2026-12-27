@@ -1,5 +1,4 @@
-"use client"
-import { motion } from "framer-motion"
+import { cn } from "@/lib/utils"
 
 export function AnimateContentMain({
   children,
@@ -9,12 +8,8 @@ export function AnimateContentMain({
   className?: string
 }) {
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className={className}
-    >
+    <main className={cn("animate-in fade-in duration-300", className)}>
       {children}
-    </motion.main>
+    </main>
   )
 }

@@ -32,7 +32,7 @@ const socials = [
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-40 flex flex-wrap-reverse bg-background p-1 drop-shadow-xs md:grid md:grid-cols-3">
+    <header className="sticky top-0 z-40 min-h-(--nav-height) flex flex-wrap-reverse bg-background p-1 drop-shadow-xs md:grid md:grid-cols-3">
       <NavigationMenu viewport={false} className="m-auto p-1 md:col-start-2">
         <NavigationMenuList className="flex-wrap sm:flex-nowrap">
           {pages.map(({ title, href }) => (

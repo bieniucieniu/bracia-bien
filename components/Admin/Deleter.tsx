@@ -1,75 +1,64 @@
 "use client"
 import Image from "next/image"
-import { useAdminContext } from "./AdminContext"
-import { Button } from "../ui/button"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import type { StoredImage } from "@/lib/images"
 
-export default function Deleter() {
+export default function Deleter({ images }: { images: StoredImage[] }) {
+  const router = useRouter()
   const [toDelete, setToDelete] = useState<string[]>([])
-  const [success, setSuccess] = useState<boolean>(false)
-  const [error, setError] = useState<string>("")
-  const [pending, setPending] = useState<boolean>(false)
-  const { imagesData, setImagesData } = useAdminContext()
-  function toggleDelete(img: (typeof imagesData)[number]) {
-    if (toDelete.includes(img.key)) {
-      setToDelete(toDelete.filter((k) => k !== img.key))
-      return
-    }
-    setToDelete([...toDelete, img.key])
+  const [message, setMessage] = useState("")
+  const [pending, setPending] = useState(false)
+
+  function toggleDelete(key: string) {
+    setToDelete((keys) =>
+      keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key],
+    )
   }
+
   async function submit() {
+    if (!toDelete.length) return
     setPending(true)
-    setSuccess(false)
-    setError("")
-    if (toDelete.length) {
-      const res = await fetch("/api/images/delete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toDelete),
-      })
-      console.log(res.status)
-      switch (res.status) {
-        case 200: {
-          setSuccess(true)
-          setImagesData((items) =>
-            items.filter((e) => !toDelete.includes(e.key)),
-          )
-          setToDelete([])
-          break
-        }
-        case 500: {
-          setError("rejected")
-          break
-        }
-        default: {
-          setError("unknown error with response from server")
-          break
-        }
-      }
+    setMessage("")
+    const res = await fetch("/api/images", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(toDelete),
+    }).catch(() => null)
+
+    if (res?.ok) {
+      setMessage("data deleted")
+      setToDelete([])
+      router.refresh()
+    } else {
+      const data = await res?.json().catch(() => null)
+      setMessage(`Error: ${data?.error ?? "no answer from server"}`)
     }
     setPending(false)
   }
+
   return (
     <div>
-      {error ? <p>Error: {error}</p> : null}
-      {success ? <p>data deleted</p> : null}
+      {message ? <p>{message}</p> : null}
       <Button disabled={pending} onClick={submit}>
         submit
       </Button>
       <ul className="flex flex-wrap gap-1 max-w-screen-lg w-full m-1">
-        {imagesData.map((img) => (
-          <li key={img.key}>
+        {images.map(({ key, src }) => (
+          <li key={key}>
             <Button
-              variant={toDelete.includes(img.key) ? "destructive" : "default"}
-              onClick={() => toggleDelete(img)}
+              variant={toDelete.includes(key) ? "destructive" : "default"}
+              onClick={() => toggleDelete(key)}
               className="h-auto p-1"
               disabled={pending}
             >
               <Image
-                src={img.src}
-                alt={img.key}
+                src={src}
+                alt={key}
                 height={800}
                 width={1920}
+                sizes="540px"
                 className="w-auto h-[240px] object-contain rounded-sm shadow-sm"
               />
             </Button>

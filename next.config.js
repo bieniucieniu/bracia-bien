@@ -7,11 +7,6 @@ const nextConfig = {
         hostname: "*.public.blob.vercel-storage.com",
         pathname: "/**",
       },
-      {
-        hostname: "placehold.co",
-        protocol: "https",
-        pathname: "/**",
-      },
     ],
   },
 }

@@ -1,5 +1,7 @@
 import { MenuItem, MenuRoot } from "@/components/PillMenu"
 import { playfair } from "@/lib/fonts"
+import { email, phone } from "@/lib/contact"
+import { cn } from "@/lib/utils"
 import Image from "next/image"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,21 +10,17 @@ import Banner from "@/components/HomePage/Banner"
 import ShopesBanner from "@/components/HomePage/ShopsBanner"
 import { ArrowRight } from "lucide-react"
 
-export const revalidate = 3600
-
 type LinkData = { name: string; href: string; target?: string; rel?: string }[]
 
 const contactsData: LinkData = [
-  { name: "+48 502 896 299", href: "tel:+48502896299" },
-  {
-    name: "braciabien@gmail.com",
-    href: "mailto:braciabien@gmail.com",
-  },
+  phone,
+  email,
   {
     name: "Stawiszyńska 125, 62-800 Kalisz",
     href: "https://goo.gl/maps/BfMbTwFQTeVjVR717",
     target: "_blank",
   },
+  { name: "więcej", href: "/info" },
 ]
 
 const infoData: LinkData = [
@@ -38,17 +36,56 @@ const infoData: LinkData = [
   },
   {
     name: "regulamin sklepu",
-    href: "/pdf/regulamin_sklepu.pdf",
+    href: "/pdf/regulamin_sklepy.pdf",
     rel: "noopener noreferrer",
   },
   {
     name: "wysylka",
-    href: "/pdf/wysyłka.pdf",
+    href: "/pdf/wysylka.pdf",
     rel: "noopener noreferrer",
   },
 ]
 
-export default async function Home() {
+function FooterMenu({
+  children,
+  className,
+  color,
+  links,
+}: {
+  children: React.ReactNode
+  className: string
+  color: string
+  links: LinkData
+}) {
+  return (
+    <MenuRoot
+      className={cn("flex justify-center overflow-hidden", className)}
+      styleMotion={{ backgroundColor: color }}
+    >
+      <div className="max-w-fit m-auto flex flex-col gap-0">
+        <h1
+          className={cn(
+            playfair.className,
+            "text-4xl font-bold z-10 mb-8 text-zinc-800",
+          )}
+        >
+          {children}
+        </h1>
+        {links.map(({ name, ...props }) => (
+          <MenuItem
+            key={name}
+            className="text-zinc-900 px-4 py-2 rounded-lg z-10 w-fit hover:underline"
+            styleMotion={{ borderRadius: "10px" }}
+          >
+            <a {...props}>{name}</a>
+          </MenuItem>
+        ))}
+      </div>
+    </MenuRoot>
+  )
+}
+
+export default function Home() {
   return (
     <AnimateContentMain>
       <div className="min-h-[600px] sm:min-h-screen pt-4 grid px-4 overflow-x-hidden">
@@ -102,69 +139,16 @@ export default async function Home() {
         id="info"
         className="min-h-screen grid grid-cols-1 xl:grid-cols-3 snap-center"
       >
-        <MenuRoot
-          className="flex bg-red-500 justify-center relative overflow-hidden col-span-2"
-          styleMotion={{ backgroundColor: "lightblue" }}
+        <FooterMenu
+          className="bg-red-500 col-span-2"
+          color="lightblue"
+          links={contactsData}
         >
-          <div className="max-w-fit m-auto flex flex-col gap-0">
-            <h1
-              className={
-                playfair.className +
-                " text-4xl font-bold z-10 mb-8 text-zinc-800"
-              }
-            >
-              Skontaktuj się <br /> z nami
-            </h1>
-
-            {contactsData.map(({ name, ...props }, i) => (
-              <MenuItem
-                key={i}
-                className="text-zinc-900 px-4 py-2 rounded-lg z-10 w-fit hover:underline"
-                styleMotion={{
-                  backgroundColor: "lightblue",
-                  borderRadius: "10px",
-                }}
-              >
-                <a {...props}>{name}</a>
-              </MenuItem>
-            ))}
-            <MenuItem
-              className="text-zinc-900 px-4 py-2 rounded-lg z-10 w-fit hover:underline"
-              styleMotion={{
-                backgroundColor: "lightblue",
-                borderRadius: "10px",
-              }}
-            >
-              <a href="/info">więcej</a>
-            </MenuItem>
-          </div>
-        </MenuRoot>
-        <MenuRoot
-          className="flex bg-sky-100 justify-center relative overflow-hidden"
-          styleMotion={{ backgroundColor: "pink" }}
-        >
-          <div className="max-w-fit m-auto flex flex-col gap-0">
-            <h1
-              className={
-                playfair.className +
-                " text-4xl font-bold z-10 mb-8 text-zinc-800"
-              }
-            >
-              informację
-            </h1>
-            {infoData.map(({ name, ...props }, i) => (
-              <MenuItem
-                key={i}
-                className="text-zinc-900 px-4 py-2 rounded-lg z-10 w-fit hover:underline"
-                styleMotion={{
-                  borderRadius: "10px",
-                }}
-              >
-                <a {...props}>{name}</a>
-              </MenuItem>
-            ))}
-          </div>
-        </MenuRoot>
+          Skontaktuj się <br /> z nami
+        </FooterMenu>
+        <FooterMenu className="bg-sky-100" color="pink" links={infoData}>
+          informację
+        </FooterMenu>
       </footer>
     </AnimateContentMain>
   )

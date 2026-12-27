@@ -4,6 +4,19 @@ import { useEffect, useState } from "react"
 import Slider from "@/components/Slider"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
+const logos = [
+  { src: "/logos/moraj.png", alt: "moraj_logo" },
+  { src: "/logos/gabriella.png", alt: "gabriella_logo" },
+  { src: "/logos/lama.png", alt: "lama_logo" },
+  { src: "/logos/szata.png", alt: "szata_logo" },
+  { src: "/logos/noviti.jpg", alt: "noviti_logo" },
+  { src: "/logos/wik.png", alt: "wik_logo" },
+  { src: "/logos/mmax.png", alt: "m-max_logo" },
+  { src: "/logos/martel.png", alt: "martel_logo" },
+  { src: "/logos/hodberg.jpeg", alt: "hodberg_logo" },
+  { src: "/logos/kunitex.webp", alt: "kunitex_logo" },
+]
+
 const panels: React.ReactNode[] = [
   <div key="panel-lama" className="h-full grid items-center relative">
     <Card className="sm:absolute sm:top-3/4 sm:left-3/4 sm:-translate-x-1/2 sm:-translate-y-1/2">
@@ -77,106 +90,17 @@ const panels: React.ReactNode[] = [
       </sup>
     </article>
     <ul className="grid grid-cols-4 justify-center items-center gap-2">
-      <li>
-        <Image
-          src="/logos/moraj.png"
-          alt="moraj_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
-      <li>
-        <Image
-          src="/logos/gabriella.png"
-          alt="gabriella_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
-      <li>
-        <Image
-          src="/logos/lama.png"
-          alt="lama_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
-      <li>
-        <Image
-          src="/logos/szata.png"
-          alt="szata_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
-      <li>
-        <Image
-          src="/logos/noviti.jpg"
-          alt="noviti_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
-      <li>
-        <Image
-          src="/logos/wik.png"
-          alt="wik_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
-      <li>
-        <Image
-          src="/logos/mmax.png"
-          alt="m-max_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
-      <li>
-        <Image
-          src="/logos/martel.png"
-          alt="martel_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
-      <li>
-        <Image
-          src="/logos/hodberg.jpeg"
-          alt="hodberg_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
-      <li>
-        <Image
-          src="/logos/kunitex.webp"
-          alt="kunitex_logo"
-          priority
-          width={150}
-          height={100}
-          className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
-        />
-      </li>
+      {logos.map(({ src, alt }) => (
+        <li key={src}>
+          <Image
+            src={src}
+            alt={alt}
+            width={150}
+            height={100}
+            className="object-contain rounded-lg pointer-events-none h-[100px] w-auto max-w-[150px] bg-white mx-auto"
+          />
+        </li>
+      ))}
     </ul>
   </div>,
 ]
@@ -185,7 +109,8 @@ export default function Banner({ swapAfter }: { swapAfter: number }) {
   const [swap, setSwap] = useState<boolean>(false)
 
   useEffect(() => {
-    setTimeout(() => setSwap(true), swapAfter)
+    const timer = setTimeout(() => setSwap(true), swapAfter)
+    return () => clearTimeout(timer)
   }, [swapAfter])
 
   return swap ? (

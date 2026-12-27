@@ -1,83 +1,50 @@
 import { playfair } from "@/lib/fonts"
-import { twJoin } from "tailwind-merge"
+import { email, phone } from "@/lib/contact"
+import { cn } from "@/lib/utils"
 import { AnimateContentMain } from "@/components/MainLayout/Animation"
 
-const classes = () => ({
-  label: "text-muted-foreground text-sm",
-  cell: "flex flex-col",
-})
+const rows: { id: string; label: string; value: string; href?: string }[] = [
+  { id: "name", label: "Nazwa firmy", value: "BRACIA BIEŃ SPÓŁKA JAWNA" },
+  {
+    id: "adres",
+    label: "Adres firmy",
+    value: "UL. STAWISZYŃSKA 125, 62-800 KALISZ",
+    href: "https://maps.app.goo.gl/GACveQX2KHgVhpbPA",
+  },
+  { id: "tel", label: "Numer telefonu", value: phone.name, href: phone.href },
+  { id: "mail", label: "Adres email", value: email.name, href: email.href },
+  { id: "nip", label: "NIP", value: "6182146467" },
+  { id: "regon", label: "Numer REGON", value: "302762354" },
+  { id: "krs", label: "Numer KRS", value: "0000514148" },
+]
 
 export default function Info() {
   return (
     <AnimateContentMain className="flex flex-col lg:flex-row gap-20 justify-center items-center py-8">
       <div className="px-4">
-        <h1 className={twJoin(playfair.className, "font-bold text-6xl mb-10")}>
+        <h1 className={cn(playfair.className, "font-bold text-6xl mb-10")}>
           Kontakt
         </h1>
         <ul className="flex flex-col gap-4">
-          <li className={classes().cell}>
-            <label className={classes().label} htmlFor="name">
-              Nazwa firmy
-            </label>
-            <p id="name">BRACIA BIEŃ SPÓŁKA JAWNA</p>
-          </li>
-          <li className={classes().cell}>
-            <label className={classes().label} htmlFor="adres">
-              Adres firmy
-            </label>
-            <a
-              href="https://maps.app.goo.gl/GACveQX2KHgVhpbPA"
-              target="_blank"
-              className="hover:underline"
-              id="adres"
-            >
-              UL. STAWISZYŃSKA 125, 62-800 KALISZ
-            </a>
-          </li>
-          <li className={classes().cell}>
-            <label className={classes().label} htmlFor="tel">
-              Numer telefonu
-            </label>
-            <a
-              id="tel"
-              href="tel:+48502896299"
-              target="_blank"
-              className="hover:underline"
-            >
-              +48 502 896 299
-            </a>
-          </li>
-          <li className={classes().cell}>
-            <label className={classes().label} htmlFor="mail">
-              Adres email
-            </label>
-            <a
-              id="mail"
-              href="mailto:braciabien@gmail.com"
-              target="_blank"
-              className="hover:underline"
-            >
-              braciabien@gmail.com
-            </a>
-          </li>
-          <li className={classes().cell}>
-            <label className={classes().label} htmlFor="nip">
-              NIP
-            </label>
-            <p id="nip">6182146467</p>
-          </li>
-          <li className={classes().cell}>
-            <label className={classes().label} htmlFor="regon">
-              Numer REGON
-            </label>
-            <p id="regon">302762354</p>
-          </li>
-          <li className={classes().cell}>
-            <label className={classes().label} htmlFor="krs">
-              Numer KRS
-            </label>
-            <p id="krd">0000514148</p>
-          </li>
+          {rows.map(({ id, label, value, href }) => (
+            <li key={id} className="flex flex-col">
+              <label className="text-muted-foreground text-sm" htmlFor={id}>
+                {label}
+              </label>
+              {href ? (
+                <a
+                  id={id}
+                  href={href}
+                  target="_blank"
+                  className="hover:underline"
+                >
+                  {value}
+                </a>
+              ) : (
+                <p id={id}>{value}</p>
+              )}
+            </li>
+          ))}
         </ul>
       </div>
       <iframe

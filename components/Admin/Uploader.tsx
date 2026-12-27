@@ -1,13 +1,20 @@
 "use client"
 
+import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
-import { Button } from "../ui/button"
-import { IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_IMAGE_COUNT } from "@/lib/imageRules"
+import { Button } from "@/components/ui/button"
+import {
+  IMAGE_TYPES,
+  MAX_IMAGE_BYTES,
+  MAX_IMAGE_COUNT,
+  MAX_IMAGE_MB,
+} from "@/lib/imageRules"
 
 const PARALLEL_UPLOADS = 4
 
 async function uploadImage(file: File) {
-  if (file.size > MAX_IMAGE_BYTES) throw new Error("Image is over 1 MB")
+  if (file.size > MAX_IMAGE_BYTES)
+    throw new Error(`Image is over ${MAX_IMAGE_MB} MB`)
   const body = new FormData()
   body.append("file", file)
   const res = await fetch("/api/images", { method: "POST", body })
@@ -18,6 +25,7 @@ async function uploadImage(file: File) {
 }
 
 export default function Uploader() {
+  const router = useRouter()
   const input = useRef<HTMLInputElement>(null)
   const [progress, setProgress] = useState<string>("")
 
@@ -48,7 +56,7 @@ export default function Uploader() {
 
     setProgress("")
     if (errors.length) alert(`ERROR!\n${errors.join("\n")}`)
-    if (errors.length < files.length) window.location.reload()
+    if (errors.length < files.length) router.refresh()
   }
 
   return (
@@ -70,7 +78,7 @@ export default function Uploader() {
         {progress ? `uploading ${progress}` : "choose images"}
       </Button>
       <p className="text-sm text-muted-foreground">
-        max 1 MB each, up to {MAX_IMAGE_COUNT} at once
+        max {MAX_IMAGE_MB} MB each, up to {MAX_IMAGE_COUNT} at once
       </p>
     </div>
   )

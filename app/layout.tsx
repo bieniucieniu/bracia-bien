@@ -1,7 +1,7 @@
 import "./globals.css"
 import { roboto } from "@/lib/fonts"
 import Navbar from "@/components/MainLayout/Navbar"
-import { ThemeProvider } from "@/components/MainLayout/ThemeProvider"
+import { ThemeProvider } from "next-themes"
 
 export const metadata = {
   title: "Bracia Bien",
@@ -18,7 +18,7 @@ export default function RootLayout({
     <html
       lang="pl"
       data-scroll-behavior="smooth"
-      className="scroll-smooth scroll-pt-22 md:scroll-pt-13"
+      className="scroll-smooth scroll-pt-(--nav-height)"
       suppressHydrationWarning
     >
       <body className={roboto.className}>
