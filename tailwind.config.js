@@ -1,6 +1,5 @@
-import { withUt } from "uploadthing/tw"
 /** @type {import('tailwindcss').Config} */
-export default withUt({
+export default {
   darkMode: ["class"],
   content: [
     "./pages/**/*.{ts,tsx}",
@@ -74,5 +73,5 @@ export default withUt({
     },
   },
   plugins: [require("tailwindcss-animate")],
-})
+}
 

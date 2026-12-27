@@ -1,7 +1,10 @@
 import { AdminContextProvider } from "@/components/Admin/AdminContext"
 import AuthButton from "@/components/Auth"
 import { getAuth } from "@/lib/auth"
-import { UTApi } from "uploadthing/server"
+import { listImages } from "@/lib/images"
+
+// always show the current images to admins
+export const revalidate = 0
 
 export const metadata = {
   title: "admin page",
@@ -12,7 +15,6 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode
 }) {
-  const utapi = new UTApi()
   const auth = await getAuth()
 
   if (!auth)
@@ -25,13 +27,11 @@ export default async function AdminLayout({
       </main>
     )
 
-  const data =
-    (await utapi.getFileUrls((await utapi.listFiles({})).map((e) => e.key))) ??
-    []
+  const images = await listImages()
 
   return (
     <AdminContextProvider
-      imagesData={data.map((e) => ({ key: e.key, src: e.url }))}
+      imagesData={images.map(({ key, src }) => ({ key, src }))}
     >
       <div className="fixed bottom-0 inset-x-0 bg-white z-50 flex justify-between items-center p-4 border-t shadow-inner">
         <span>

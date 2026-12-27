@@ -22,12 +22,11 @@ export default function Deleter() {
     setSuccess(false)
     setError("")
     if (toDelete.length) {
-      const res = await fetch(
-        "/api/uploadthing?data=" + `["${toDelete.join(`","`)}"]`,
-        {
-          method: "DELETE",
-        },
-      )
+      const res = await fetch("/api/images/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(toDelete),
+      })
       console.log(res.status)
       switch (res.status) {
         case 200: {

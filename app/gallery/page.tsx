@@ -1,22 +1,13 @@
 import PhotoGalery from "@/components/HomePage/PhotoGallery"
 import { AnimateContentMain } from "@/components/MainLayout/Animation"
-import { UTApi } from "uploadthing/server"
+import { listImages } from "@/lib/images"
+
+// Listing images is limited on the free Vercel Blob plan, so this page is
+// cached. Uploads and deletes refresh it right away (see app/api/images).
+export const revalidate = 86400
+
 export default async function Gallery() {
-  const api = new UTApi()
-  const list = await api.listFiles({})
-  const urls = await api.getFileUrls(list.map((e) => e.key))
-  const data = Array.isArray(urls)
-    ? urls.map((e) => {
-        let name = e.key.split("_")
-        name.shift()
-        name = name.join("_").split(".")
-        if (name.length > 1) name.pop()
-        return {
-          name: name.join("."),
-          src: e.url,
-        }
-      }) ?? []
-    : []
+  const data = await listImages()
 
   return (
     <AnimateContentMain>

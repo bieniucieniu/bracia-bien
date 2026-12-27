@@ -18,6 +18,17 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
+## Images (Vercel Blob)
+
+Gallery images are stored in a **public** Vercel Blob store.
+
+1. In the Vercel project, open Storage and create a public Blob store.
+2. Pull the keys: `vercel env pull .env.local`
+3. Copy the old photos from UploadThing (once, before deploying). `.env.local` also needs `UPLOADTHING_SECRET`:
+   `node --env-file=.env.local scripts/copy-uploadthing-to-blob.mjs`
+
+The build needs `BLOB_READ_WRITE_TOKEN`, because the gallery page is made at build time.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
