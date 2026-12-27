@@ -1,7 +1,6 @@
 import "./globals.css"
 import { roboto } from "@/lib/fonts"
 import Navbar from "@/components/MainLayout/Navbar"
-import { AnimationProvider } from "@/components/MainLayout/Animation"
 import { ThemeProvider } from "@/components/MainLayout/ThemeProvider"
 
 export const metadata = {
@@ -9,24 +8,28 @@ export const metadata = {
   description: "bielizna skarpetki pizamy",
 }
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body style={{ scrollbarGutter: "stable" }} className={roboto.className}>
+    // scroll-pt keeps "/#about" from hiding under the sticky navbar
+    <html
+      lang="pl"
+      data-scroll-behavior="smooth"
+      className="scroll-smooth scroll-pt-22 md:scroll-pt-13"
+      suppressHydrationWarning
+    >
+      <body className={roboto.className}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          <AnimationProvider>
-            <Navbar />
-            {children}
-          </AnimationProvider>
+          <Navbar />
+          {children}
         </ThemeProvider>
       </body>
     </html>

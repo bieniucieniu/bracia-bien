@@ -9,7 +9,7 @@ const classes = () => ({
 
 export default function Info() {
   return (
-    <AnimateContentMain className="flex flex-col lg:flex-row gap-20 justify-center items-center mt-20">
+    <AnimateContentMain className="flex flex-col lg:flex-row gap-20 justify-center items-center py-8">
       <div className="px-4">
         <h1 className={twJoin(playfair.className, "font-bold text-6xl mb-10")}>
           Kontakt

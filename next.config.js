@@ -5,13 +5,11 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",
-        port: "",
         pathname: "/**",
       },
       {
         hostname: "placehold.co",
         protocol: "https",
-        port: "",
         pathname: "/**",
       },
     ],

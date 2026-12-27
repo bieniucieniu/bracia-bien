@@ -1,4 +1,3 @@
-"use client"
 import Link from "next/link"
 import Image from "next/image"
 import {
@@ -7,39 +6,40 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
 } from "@/components/ui/navigation-menu"
-import { FacebookIcon, InstagramIcon } from "lucide-react"
+import { FacebookIcon, InstagramIcon } from "@/components/SocialIcons"
 import { ModeToggle } from "@/components/ui/theme-mode-toggle"
-import { Button } from "../ui/button"
+import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 
-const items: { title: string; href: string }[] = [
+const pages = [
+  { title: "o nas", href: "/#about" },
+  { title: "informacje", href: "/info" },
+  { title: "galeria produktów", href: "/gallery" },
+]
+
+const socials = [
   {
-    title: "o nas",
-    href: "/#about",
+    title: "Instagram",
+    href: "https://www.instagram.com/braciabien/",
+    Icon: InstagramIcon,
   },
   {
-    title: "informacje",
-    href: "/info",
-  },
-  {
-    title: "galeria produktów",
-    href: "/gallery",
+    title: "Facebook",
+    href: "https://www.facebook.com/BraciaBien/",
+    Icon: FacebookIcon,
   },
 ]
 
 export default function Navbar() {
   return (
-    <nav className="bg-background fixed top-0 left-0 right-0 z-40 drop-shadow-sm p-1 flex flex-wrap-reverse md:grid md:grid-cols-3">
-      <NavigationMenu className="m-auto p-1 md:col-start-2">
-        <NavigationMenuList className="flex flex-wrap justify-around sm:justify-normal sm:flex-nowrap">
-          {items.map(({ title, href }, i) => (
-            <NavigationMenuItem
-              onLoad={() => console.log(title + i)}
-              key={title + i}
-            >
+    <header className="sticky top-0 z-40 flex flex-wrap-reverse bg-background p-1 drop-shadow-xs md:grid md:grid-cols-3">
+      <NavigationMenu viewport={false} className="m-auto p-1 md:col-start-2">
+        <NavigationMenuList className="flex-wrap sm:flex-nowrap">
+          {pages.map(({ title, href }) => (
+            <NavigationMenuItem key={href}>
               <NavigationMenuLink
                 asChild
-                className="group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none disabled:pointer-events-none disabled:opacity-50 data-[active]:bg-accent/50 data-[state=open]:bg-accent/50"
+                className="h-9 w-max justify-center rounded-md px-2 text-base min-[380px]:px-3 sm:px-4 font-medium"
               >
                 <Link href={href}>{title}</Link>
               </NavigationMenuLink>
@@ -47,50 +47,34 @@ export default function Navbar() {
           ))}
         </NavigationMenuList>
       </NavigationMenu>
-      <div className="flex flex-row justify-between w-full md:w-auto md:justify-end">
-        <Link href="/" rel="noopener noreferrer" className="md:hidden">
+      <div className="flex w-full items-center justify-between md:mr-4 md:w-auto md:justify-end">
+        <Link href="/" className="md:hidden">
           <Image
             src="/logo.png"
             priority
-            className="m-auto object-contain select-none transition-opacity opacity-60 hover:opacity-100 justify-self-start h-8 w-auto"
+            className="h-8 w-auto opacity-60 transition-opacity select-none hover:opacity-100"
             alt="logo"
             width={638}
             height={189}
-          ></Image>
+          />
         </Link>
-        <div className="flex my-auto flex-row md:mr-4 justify-end items-center">
-          <div className="flex gap-x-1.5">
-            <Button variant="outline" size="icon">
-              <Link
-                href="https://www.instagram.com/braciabien/"
+        <div className="flex items-center gap-x-1.5">
+          {socials.map(({ title, href, Icon }) => (
+            <Button key={href} variant="outline" size="icon" asChild>
+              <a
+                href={href}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={title}
               >
-                <InstagramIcon
-                  width={25}
-                  height={25}
-                  className="opacity-50 hover:opacity-80 transition-opacity"
-                />
-              </Link>
+                <Icon className="size-[25px] opacity-50 transition-opacity hover:opacity-80" />
+              </a>
             </Button>
-            <Button variant="outline" size="icon">
-              <Link
-                href="https://www.facebook.com/BraciaBien/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <FacebookIcon
-                  height={25}
-                  width={25}
-                  className="opacity-50 hover:opacity-80 transition-opacity"
-                />
-              </Link>
-            </Button>
-          </div>
-          <Separator orientation="vertical" className="mx-[7px] h-8" />
+          ))}
+          <Separator orientation="vertical" className="h-8!" />
           <ModeToggle />
         </div>
       </div>
-    </nav>
+    </header>
   )
 }

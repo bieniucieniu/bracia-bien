@@ -41,7 +41,7 @@ const panels: React.ReactNode[] = [
       src="/moraj.webp"
       width={1500}
       height={1080}
-      className="objeerr := c.BodyParser(body);ct-contain rounded-lg max-w-screen-2xl mx-auto pointer-events-none w-full h-auto  sm:max-w-[90vw]"
+      className="object-contain rounded-lg max-w-screen-2xl mx-auto pointer-events-none w-full h-auto  sm:max-w-[90vw]"
     />
   </div>,
   <div key="panel-gabriella" className="h-full grid items-center relative">

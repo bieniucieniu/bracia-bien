@@ -2,16 +2,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import Image from "next/image"
 export default function PhotoGalery({
   data,
-  className,
 }: {
   data: {
     src: string
     name?: string
   }[]
-  className?: string
 }) {
   return (
-    <Card className={className}>
+    <Card>
       <CardHeader>
         <CardTitle>galeria produktów</CardTitle>
       </CardHeader>
@@ -21,7 +19,7 @@ export default function PhotoGalery({
             if (!src) return null
             return (
               <Image
-                key={name ?? `photo-${i}`}
+                key={src}
                 src={src}
                 alt={name ?? `photo-${i}`}
                 height={800}

@@ -3,7 +3,6 @@ import { playfair } from "@/lib/fonts"
 import Image from "next/image"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { twMerge } from "tailwind-merge"
 import { AnimateContentMain } from "@/components/MainLayout/Animation"
 import Banner from "@/components/HomePage/Banner"
 import ShopesBanner from "@/components/HomePage/ShopsBanner"
@@ -52,7 +51,7 @@ const infoData: LinkData = [
 export default async function Home() {
   return (
     <AnimateContentMain>
-      <div className="mt-[124px] md:mt-[52px] min-h-[600px] sm:min-h-screen pt-4 grid px-4 overflow-x-hidden">
+      <div className="min-h-[600px] sm:min-h-screen pt-4 grid px-4 overflow-x-hidden">
         <Banner swapAfter={2000} />
       </div>
       <section id="about" className="bg-red-400 dark:bg-red-900 py-10">
@@ -66,8 +65,8 @@ export default async function Home() {
               className="w-full h-auto rounded-xl object-contain border-primary border-4 drop-shadow-md"
             />
           </div>
-          <Card className="col-start-2 col-span-3 lg:col-span-2 bg-orange-100 dark:bg-orange-950 pr-5">
-            <CardHeader className={twMerge(playfair.className, "pb-2")}>
+          <Card className="col-start-2 col-span-3 lg:col-span-2 gap-2 bg-orange-100 dark:bg-orange-950 pr-5">
+            <CardHeader>
               <CardTitle>O nas</CardTitle>
             </CardHeader>
             <CardContent>
@@ -88,13 +87,8 @@ export default async function Home() {
               </p>
             </CardContent>
           </Card>
-          <Card className="col-start-2 col-span-3">
-            <CardTitle
-              className={twMerge(
-                playfair.className,
-                "px-10 py-6 flex flex-row justify-between items-center",
-              )}
-            >
+          <Card className="col-start-2 col-span-3 justify-center py-0">
+            <CardTitle className="px-10 py-6 flex flex-row justify-between items-center">
               Zapraszamy także do naszych sklepów w Kaliszu{" "}
               <ArrowRight className="hidden sm:inline-block" />
             </CardTitle>

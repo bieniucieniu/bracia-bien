@@ -10,17 +10,12 @@ export default async function Gallery() {
   const data = await listImages()
 
   return (
-    <AnimateContentMain>
-      <div className="mt-[124px]">
-        {data.length > 0 ? (
-          <PhotoGalery
-            data={data}
-            className="h-[calc(100vh_-_32px)] w-[calc(100vw_-_32px)]"
-          />
-        ) : (
-          <h2 className="mx-auto w-fit">brak zdjęć</h2>
-        )}
-      </div>
+    <AnimateContentMain className="p-4 md:py-8">
+      {data.length > 0 ? (
+        <PhotoGalery data={data} />
+      ) : (
+        <h2 className="mx-auto w-fit">brak zdjęć</h2>
+      )}
     </AnimateContentMain>
   )
 }

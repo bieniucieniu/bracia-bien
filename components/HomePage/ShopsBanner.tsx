@@ -2,7 +2,6 @@
 import Image from "next/image"
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -11,7 +10,7 @@ import Slider from "../Slider"
 import { twMerge } from "tailwind-merge"
 
 const panels: React.ReactNode[] = [
-  <Card key="panel-zlote-centrum" className="h-full overflow-hidden">
+  <Card key="panel-zlote-centrum" className="h-full overflow-hidden pt-0">
     <Image
       src="/zlote_centrum.jpg"
       width={900}
@@ -33,9 +32,8 @@ const panels: React.ReactNode[] = [
         na przeciwko społem
       </CardDescription>
     </CardHeader>
-    <CardContent></CardContent>
   </Card>,
-  <Card key="panel-pod-zegarem" className="h-full overflow-hidden">
+  <Card key="panel-pod-zegarem" className="h-full overflow-hidden pt-0">
     <Image
       src="/pod_zegarem.jpg"
       width={900}
@@ -57,9 +55,8 @@ const panels: React.ReactNode[] = [
         na parterze
       </CardDescription>
     </CardHeader>
-    <CardContent></CardContent>
   </Card>,
-  <Card key="panel-mini-park" className="h-full overflow-hidden">
+  <Card key="panel-mini-park" className="h-full overflow-hidden pt-0">
     <Image
       src="/mini_park.jpg"
       width={900}
@@ -79,9 +76,6 @@ const panels: React.ReactNode[] = [
         </a>
       </CardDescription>
     </CardHeader>
-    <CardContent>
-      <br />
-    </CardContent>
   </Card>,
 ]
 
